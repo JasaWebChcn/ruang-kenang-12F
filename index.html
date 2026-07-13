@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ruang kenang 12f</title>
+<meta name="description" content="sebuah ruang kecil untuk menyimpan kenangan kelas 12F, angkatan 2026.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================
+     0. RESET & TOKEN DASAR
+  ============================================ */
+  :root{
+    --bg: #f9f6f0;
+    --ink: #3a3a3a;
+    --ink-soft: #6b6660;
+    --gold: #c9a06a;
+    --gold-soft: #d9bb8f;
+    --lavender: #b3a4c9;
+    --bronze: #8b6f47;
+    --washi-a: rgba(201,160,106,0.45);
+    --washi-b: rgba(160,178,150,0.45);
+    --paper: #fffdf8;
+    --shadow: 0 10px 30px rgba(58,50,40,0.12);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* DEKORASI 1: Pola Titik (Dot Grid) Elegan di Background */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image: radial-gradient(rgba(201,160,106,0.2) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  /* DEKORASI 2: Ambient Radial Glow */
+  body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(217,187,143,0.4), transparent 40%),
+      radial-gradient(circle at 88% 22%, rgba(179,164,201,0.3), transparent 38%),
+      radial-gradient(circle at 20% 65%, rgba(179,164,201,0.25), transparent 35%),
+      radial-gradient(circle at 82% 78%, rgba(217,187,143,0.35), transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(201,160,106,0.2), transparent 45%);
+  }
+
+  h1,h2,h3, .serif{
+    font-family: 'Playfair Display', serif;
+    margin: 0;
+  }
+
+  a{ color: inherit; }
+  img, video{ display:block; max-width: 100%; }
+
+  /* ============================================
+     1. LOADING SCREEN
+  ============================================ */
+  #loader{
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    transition: opacity 1.1s var(--ease), visibility 1.1s var(--ease);
+  }
+  #loader.hide{
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #loader::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: radial-gradient(circle at 50% 45%, rgba(217,187,143,0.35), transparent 55%);
+    pointer-events:none;
+  }
+  .loader-percent{
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    font-size: clamp(3rem, 12vw, 5.5rem);
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 24px rgba(201,160,106,0.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .loader-percent::after{
+    content: "%";
+    font-size: 0.4em;
+    margin-left: 4px;
+    color: var(--gold);
+    vertical-align: super;
+  }
+  .loader-bar-track{
+    width: min(220px, 50vw);
+    height: 1px;
+    background: rgba(58,58,58,0.15);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .loader-bar-fill{
+    position: absolute;
+    left:0; top:0; bottom:0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+    transition: width 0.25s linear;
+  }
+  .loader-quote{
+    max-width: 320px;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 1.4s var(--ease), transform 1.4s var(--ease);
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .loader-quote.show{ opacity: 1; transform: translateY(0); }
+
+  .loader-stars, .loader-leaves{
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .loader-star{
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    box-shadow: 0 0 6px 2px rgba(217,187,143,0.85);
+    animation: loader-star-twinkle ease-in-out infinite;
+  }
+  @keyframes loader-star-twinkle{
+    0%, 100%{ opacity: .12; transform: scale(0.7); }
+    50%{ opacity: 1; transform: scale(1.4); }
+  }
+  .loader-leaf{
+    position: absolute;
+    top: -8vh;
+    opacity: 0;
+    color: var(--gold);
+    animation: loader-leaf-fall linear infinite;
+  }
+  .loader-leaf svg{ width: 100%; height: 100%; display: block; }
+  @keyframes loader-leaf-fall{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    8%{ opacity: .85; }
+    92%{ opacity: .7; }
+    100%{ transform: translateY(125vh) translateX(var(--drift, 40px)) rotate(380deg); opacity: 0; }
+  }
+
+  /* ============================================
+     2. UNSKIPPABLE CINEMATIC INTRO 
+     (Memori Tumpah -> Quote Sedih)
+  ============================================ */
+  #cinematic-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(249,246,240,0.96);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s var(--ease), visibility 1.5s var(--ease);
+    pointer-events: none; /* Cegah klik apapun dari user */
+  }
+  #cinematic-intro.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto; /* Kunci layar penuh, gak bisa di-skip */
+  }
+
+  /* Bagian 1: Memori Tumpah */
+  #intro-memories {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+  }
+  #intro-memories.show { opacity: 1; }
+  
+  .intro-polaroid {
+    position: absolute;
+    background: #fff;
+    padding: 12px 12px 24px 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    border: 1px solid rgba(201,160,106,0.3);
+    opacity: 0;
+    transform: scale(0.8) translateY(40px);
+    transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .intro-polaroid img { width: clamp(160px, 30vw, 260px); height: auto; filter: sepia(30%); }
+  
+  /* Animasi munculnya foto bergiliran */
+  #intro-memories.show .pos-1 { opacity: 1; transform: scale(1) rotate(-8deg) translate(-20vw, -10vh); transition-delay: 0.2s; }
+  #intro-memories.show .pos-2 { opacity: 1; transform: scale(1.1) rotate(6deg) translate(15vw, 5vh); transition-delay: 1.2s; }
+  #intro-memories.show .pos-3 { opacity: 1; transform: scale(1.05) rotate(-3deg) translate(0, -5vh); transition-delay: 2.2s; z-index: 5; }
+
+  /* Bagian 2: Quote Menyayat Hati */
+  #intro-quote {
+    position: absolute;
+    max-width: 600px;
+    padding: 0 30px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.5s var(--ease), transform 1.5s var(--ease);
+  }
+  #intro-quote.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #intro-quote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    color: var(--ink);
+    line-height: 1.6;
+    text-shadow: 0 0 20px rgba(201,160,106,0.3);
+  }
+
+  /* ============================================
+     3. BURUNG ORIGAMI & PARTIKEL CAHAYA
+  ============================================ */
+  .bird-layer, .mote-layer{
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  }
+  .bird{
+    position: absolute; width: 46px; height: auto; opacity: 0.55; filter: drop-shadow(0 0 8px rgba(179,164,201,0.55));
+  }
+  .bird svg{ width: 100%; height: 100%; display:block; }
+  .bird .wing{ transform-origin: 50% 50%; animation: kepak 1.15s ease-in-out infinite; }
+  .bird .wing-left{ animation-delay: 0s; }
+  .bird .wing-right{ animation-delay: 0.02s; }
+
+  @keyframes kepak{
+    0%, 100% { transform: scaleY(1) rotate(0deg); }
+    50% { transform: scaleY(0.45) rotate(4deg); }
+  }
+
+  .bird-1{ top: 18%; animation: terbangBebas 32s linear infinite; }
+  .bird-2{ top: 58%; width: 34px; animation: terbangBebas 40s linear infinite; animation-delay: -14s; opacity: 0.4; }
+
+  @keyframes terbangBebas{
+    0%   { transform: translate(-10vw, 0) rotate(0deg); }
+    22%  { transform: translate(28vw, -6vh) rotate(-6deg); }
+    46%  { transform: translate(55vw, 4vh) rotate(4deg); }
+    70%  { transform: translate(80vw, -8vh) rotate(-4deg); }
+    100% { transform: translate(112vw, 2vh) rotate(0deg); }
+  }
+
+  .mote{
+    position: absolute; bottom: -5%; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold-soft); box-shadow: 0 0 10px 2px rgba(217,187,143,0.7);
+    opacity: 0; animation: melayang linear infinite;
+  }
+  @keyframes melayang{
+    0%   { opacity: 0; transform: translate(0,0) scale(0.6); }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { opacity: 0; transform: translate(var(--drift, 40px), -110vh) scale(1); }
+  }
+
+  /* ============================================
+     4. STAGE SYSTEM & FULL WEB
+  ============================================ */
+  body.stage-hidden main > section,
+  body.stage-hidden main > footer {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  
+  body.stage-full main > section,
+  body.stage-full main > footer {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  
+  main > section, main > footer{
+    transition: opacity 1.5s var(--ease), visibility 1.5s var(--ease);
+  }
+
+  main{ position: relative; z-index: 2; }
+  section{ padding: 120px 6vw; position: relative; }
+
+  /* ============================================
+     5. HERO 
+  ============================================ */
+  .hero{
+    min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8vh 6vw;
+  }
+  .hero::before{
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: min(720px, 92vw); height: min(720px, 92vw); transform: translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(217,187,143,0.20) 0%, rgba(179,164,201,0.10) 45%, transparent 72%);
+    pointer-events: none; z-index: -1;
+  }
+
+  .hero-frame{
+    position: relative; max-width: 780px; width: 100%;
+    padding: clamp(44px, 7vw, 76px) clamp(24px, 6vw, 64px);
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(249, 246, 240, 0.4); /* Efek kaca tipis di kotak judul */
+    backdrop-filter: blur(4px);
+  }
+  .hero-frame::before, .hero-frame::after{
+    content: ""; position: absolute; border: 1px solid rgba(201,160,106,0.6);
+    opacity: 0; animation: munculLembut 1.2s var(--ease) forwards; animation-delay: 0.5s;
+  }
+  .hero-frame::before{ top: 0; left: 0; width: 46px; height: 46px; border-right: none; border-bottom: none; }
+  .hero-frame::after{ bottom: 0; right: 0; width: 46px; height: 46px; border-left: none; border-top: none; }
+  
+  .corner-mark{ position: absolute; width: 46px; height: 46px; border: 1px solid rgba(201,160,106,0.6); opacity: 0; animation: munculLembut 1.2s var(--ease) forwards; animation-delay: 0.5s; }
+  .corner-mark.tr{ top: 0; right: 0; border-left: none; border-bottom: none; }
+  .corner-mark.bl{ bottom: 0; left: 0; border-right: none; border-top: none; }
+
+  .hero-eyebrow{ font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--bronze); opacity: 0; margin-bottom: 26px; animation: munculLembut 1s var(--ease) forwards; animation-delay: 0.15s; }
+
+  .hero-title-row{ display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 28px); }
+  .hero-title-row svg{ flex-shrink: 0; width: clamp(20px, 5vw, 46px); height: auto; opacity: 0; animation: munculLembut 1.3s var(--ease) forwards; animation-delay: 1.35s; }
+  .hero-title-row svg path, .hero-title-row svg line, .hero-title-row svg circle{ stroke: var(--gold); }
+
+  .hero h1{
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+    font-style: italic; font-size: clamp(2.4rem, 8.6vw, 5.4rem); font-weight: 500;
+    color: var(--ink);
+    text-shadow: 0 0 1px rgba(58,58,58,0.15), 0 0 22px rgba(201,160,106,0.4), 0 0 54px rgba(179,164,201,0.25);
+  }
+  .hero h1 .word{ display: inline-block; opacity: 0; transform: translateY(28px); filter: blur(6px); animation: munculKata 1.15s var(--ease) forwards; }
+  
+  @keyframes munculKata{ to{ opacity:1; transform: translateY(0); filter: blur(0); } }
+  @keyframes munculLembut{ to{ opacity: 1; } }
+
+  .hero-flourish{ width: 132px; height: 22px; margin: 30px 0; opacity: 0; animation: munculLembut 1s var(--ease) forwards; animation-delay: 1.05s; }
+  .hero-flourish path{ stroke: var(--gold); fill: none; }
+  .hero-flourish circle{ fill: var(--gold); }
+
+  .hero-quote{
+    max-width: 460px; font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1rem, 2.4vw, 1.24rem);
+    line-height: 1.8; color: var(--ink-soft); opacity: 0; transform: translateY(14px);
+    animation: munculKata 1.2s var(--ease) forwards; animation-delay: 1.3s;
+  }
+
+  .scroll-cue{
+    margin-top: 40px; width: 1px; height: 50px; background: linear-gradient(var(--gold), transparent);
+    opacity: 0; animation: munculLembut 1s var(--ease) forwards, turunNaik 2.4s ease-in-out infinite; animation-delay: 1.9s, 2.4s;
+  }
+  @keyframes turunNaik{ 0%,100%{ transform: translateY(0); opacity: 0.6; } 50%{ transform: translateY(10px); opacity: 1; } }
+
+  /* ============================================
+     6. INTRO GALERI
+  ============================================ */
+  .intro{
+    max-width: 620px; margin: 0 auto; text-align: center; opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1s var(--ease);
+  }
+  .intro.visible{ opacity: 1; transform: translateY(0); }
+  .intro .kicker{ font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--bronze); display: block; margin-bottom: 22px; }
+  .album-title{ font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(2.2rem, 6vw, 3.6rem); color: var(--ink); text-shadow: 0 0 30px rgba(201,160,106,0.25); }
+  .intro .hero-flourish{ margin: 22px auto 26px; opacity: 1; animation: none; }
+  .intro p{ font-size: clamp(0.9rem, 1.6vw, 1rem); line-height: 1.8; color: var(--ink-soft); font-weight: 300; }
+
+  /* ============================================
+     7. GALERI MASONRY 
+  ============================================ */
+  .gallery-section{ padding-top: 60px; }
+  .gallery{ column-count: 4; column-gap: 26px; max-width: 1400px; margin: 70px auto 0; }
+  @media (max-width: 1100px){ .gallery{ column-count: 3; } }
+  @media (max-width: 700px){ .gallery{ column-count: 2; column-gap: 16px; } }
+  @media (max-width: 420px){ .gallery{ column-count: 1; } }
+
+  .memory-card{
+    break-inside: avoid; margin: 0 0 26px; background: var(--paper); padding: 14px;
+    box-shadow: var(--shadow); border-radius: 3px; position: relative; opacity: 0;
+    transform: translateY(36px) rotate(0deg); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), box-shadow 0.45s var(--ease); cursor: default;
+  }
+  .memory-card.visible{ opacity: 1; }
+
+  .gallery .memory-card:nth-child(6n+1).visible{ transform: rotate(-1.4deg); }
+  .gallery .memory-card:nth-child(6n+2).visible{ transform: rotate(1.1deg); }
+  .gallery .memory-card:nth-child(6n+3).visible{ transform: rotate(-0.7deg); }
+  .gallery .memory-card:nth-child(6n+4).visible{ transform: rotate(1.8deg); }
+  .gallery .memory-card:nth-child(6n+5).visible{ transform: rotate(-1.9deg); }
+  .gallery .memory-card:nth-child(6n+6).visible{ transform: rotate(0.9deg); }
+
+  .memory-card:hover{ transform: rotate(0deg) scale(1.03) translateY(-5px) !important; box-shadow: 0 22px 46px rgba(58,50,40,0.16), 0 0 34px rgba(217,187,143,0.28); z-index: 5; }
+
+  .memory-frame{
+    overflow: hidden; background: #ece7dc; position: relative; border: 1px solid rgba(201,160,106,0.30); padding: 5px;
+  }
+  .memory-card img, .memory-card video{
+    width: 100%; height: auto; filter: sepia(20%) contrast(90%); transition: filter 0.6s var(--ease), transform 0.6s var(--ease);
+  }
+  .memory-card:hover img, .memory-card:hover video{ filter: sepia(0%) contrast(100%); transform: scale(1.015); }
+
+  .memory-frame::before, .memory-frame::after{
+    content: ""; position: absolute; width: 20px; height: 20px; border: 1.5px solid var(--gold); z-index: 4; opacity: 0.85; pointer-events: none; transition: width 0.5s var(--ease), height 0.5s var(--ease);
+  }
+  .memory-frame::before{ top: 5px; left: 5px; border-right: none; border-bottom: none; }
+  .memory-frame::after{ bottom: 5px; right: 5px; border-left: none; border-top: none; }
+  .memory-card:hover .memory-frame::before, .memory-card:hover .memory-frame::after{ width: 28px; height: 28px; }
+
+  .frame-dot{ position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); z-index: 4; opacity: 0.75; pointer-events: none; }
+  .frame-dot.tr{ top: 9px; right: 9px; }
+  .frame-dot.bl{ bottom: 9px; left: 9px; }
+
+  .memory-card.tape-a::before, .memory-card.tape-b::before{
+    content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 28px;
+    transform: translateX(-50%) rotate(-3deg); box-shadow: 0 4px 8px rgba(0,0,0,0.1); z-index: 3;
+    border-radius: 2px;
+  }
+  .memory-card.tape-a::before{ background: var(--washi-a); }
+  .memory-card.tape-b::before{ background: var(--washi-b); transform: translateX(-50%) rotate(4deg); }
+  .memory-card.ornate::after{
+    content: ""; position: absolute; bottom: -6px; left: 50%; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); background: var(--paper); border: 1.5px solid var(--gold); z-index: 3;
+  }
+
+  .video-badge{
+    position: absolute; top: 22px; right: 22px; z-index: 4; width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(249,246,240,0.85); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  }
+  .video-badge svg{ width: 12px; height: 12px; fill: var(--ink); margin-left: 2px; }
+
+  /* ============================================
+     8. FOOTER
+  ============================================ */
+  .footer-spacer{ height: 10vh; }
+  footer{ padding: 90px 6vw 40px; text-align: center; position: relative; }
+  .footer-quote{ font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1rem, 2vw, 1.2rem); color: var(--ink-soft); max-width: 460px; margin: 0 auto 50px; line-height: 1.7; opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  .footer-quote.visible{ opacity: 1; transform: translateY(0); }
+
+  .ig-link{
+    display: inline-flex; align-items: center; gap: 12px; text-decoration: none; padding: 14px 26px; border: 1px solid rgba(58,58,58,0.18); border-radius: 999px; transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.4s var(--ease); background: var(--paper);
+  }
+  .ig-link:hover{ border-color: var(--gold); box-shadow: 0 0 24px rgba(217,187,143,0.35); transform: translateY(-2px); }
+  .ig-link svg{ width: 20px; height: 20px; fill: var(--ink); flex-shrink: 0; }
+  .ig-text{ text-align: left; line-height: 1.3; }
+  .ig-handle{ font-weight: 500; font-size: 0.92rem; display:block; }
+  .ig-caption{ font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-soft); }
+
+  .footer-micro{ margin-top: 60px; font-size: 0.62rem; letter-spacing: 0.04em; color: rgba(58,58,58,0.35); }
+
+</style>
+</head>
+<body class="stage-hidden">
+
+  <!-- LOADING SCREEN (1-100%) -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader-stars" id="loaderStars"></div>
+    <div class="loader-leaves" id="loaderLeaves"></div>
+    <div class="loader-percent" id="loaderPercent">1</div>
+    <div class="loader-bar-track"><div class="loader-bar-fill" id="loaderBar"></div></div>
+    <p class="loader-quote" id="loaderQuote">beberapa rindu tidak butuh diobati,<br>hanya butuh diingat kembali.</p>
+  </div>
+
+  <!-- UNSKIPPABLE CINEMATIC INTRO (8 DETIK HARU) -->
+  <div id="cinematic-intro" aria-hidden="true">
+    
+    <!-- 4 Detik Pertama: Foto Acak Tumpah -->
+    <div id="intro-memories">
+      <div class="intro-polaroid pos-1"><img src="assets/photos/mem1.jpg" alt="Kenangan 1"></div>
+      <div class="intro-polaroid pos-2"><img src="assets/photos/mem2.jpg" alt="Kenangan 2"></div>
+      <div class="intro-polaroid pos-3"><img src="assets/photos/mem3.jpg" alt="Kenangan 3"></div>
+    </div>
+
+    <!-- 4 Detik Kedua: Quote Menyayat Hati -->
+    <div id="intro-quote">
+      <p>"Kita menghabiskan ribuan jam di ruangan yang sama, hanya untuk menyadari bahwa bagian terbaiknya bukanlah pelajaran, melainkan kebersamaan yang kini tak bisa diulang."</p>
+    </div>
+
+  </div>
+
+  <!-- DEKORASI BACKGROUND -->
+  <div class="bird-layer" aria-hidden="true">
+    <div class="bird bird-1">
+      <svg viewBox="0 0 100 60"><path class="wing wing-left" d="M50 30 L4 10 L38 32 Z" fill="#ffffff"/><path class="wing wing-right" d="M50 30 L96 10 L62 32 Z" fill="#ffffff"/><path d="M50 30 L42 44 L50 40 L58 44 Z" fill="#ffffff"/></svg>
+    </div>
+    <div class="bird bird-2">
+      <svg viewBox="0 0 100 60"><path class="wing wing-left" d="M50 30 L4 12 L38 33 Z" fill="#ffffff"/><path class="wing wing-right" d="M50 30 L96 12 L62 33 Z" fill="#ffffff"/><path d="M50 30 L42 44 L50 40 L58 44 Z" fill="#ffffff"/></svg>
+    </div>
+  </div>
+  <div class="mote-layer" id="moteLayer" aria-hidden="true"></div>
+
+  <!-- MUSIK LATAR -->
+  <audio id="bgm" src="assets/audio/backsound.mp3" loop preload="auto"></audio>
+
+  <main>
+    <section class="hero">
+      <div class="hero-frame">
+        <span class="corner-mark tr"></span>
+        <span class="corner-mark bl"></span>
+        <span class="hero-eyebrow">12F &middot; angkatan 2026</span>
+        <div class="hero-title-row">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 2 L20 16" stroke-width="1"/><circle cx="20" cy="20" r="3" fill="none" stroke-width="1"/><path d="M20 24 L20 38" stroke-width="1"/></svg>
+          <h1><span class="word">ruang</span> <span class="word">kenang</span> <span class="word">12f</span></h1>
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 2 L20 16" stroke-width="1"/><circle cx="20" cy="20" r="3" fill="none" stroke-width="1"/><path d="M20 24 L20 38" stroke-width="1"/></svg>
+        </div>
+        <svg class="hero-flourish" viewBox="0 0 132 22" fill="none">
+          <path d="M2 11 C 30 11, 30 3, 50 3 S 70 11, 66 11 S 82 3, 102 3 S 130 11, 130 11" stroke-width="1"/>
+          <circle cx="66" cy="11" r="2.4"/>
+        </svg>
+        <p class="hero-quote">"karena pada akhirnya, kita hanya akan menjadi cerita di dalam kepala masing-masing."</p>
+      </div>
+      <div class="scroll-cue"></div>
+    </section>
+
+    <section>
+      <div class="intro" id="intro">
+        <span class="kicker">kepingan yang tersisa</span>
+        <h2 class="album-title">Our Random Pictures</h2>
+        <svg class="hero-flourish" viewBox="0 0 132 22" fill="none">
+          <path d="M2 11 C 30 11, 30 3, 50 3 S 70 11, 66 11 S 82 3, 102 3 S 130 11, 130 11" stroke="var(--gold)" stroke-width="1"/>
+          <circle cx="66" cy="11" r="2.4" fill="var(--gold)"/>
+        </svg>
+        <p>tidak semua momen sempat difoto rapi — sebagian besar diambil diam-diam, saat tertawa, saat bosan, saat tidak ada yang sadar kamera sedang menyala.</p>
+      </div>
+    </section>
+
+    <section class="gallery-section">
+      <div class="gallery" id="gallery">
+        <!-- JS merender card TANPA text/caption sama sekali -->
+      </div>
+    </section>
+
+    <div class="footer-spacer"></div>
+  </main>
+
+  <footer>
+    <p class="footer-quote" id="footerQuote">semoga suatu hari nanti, saat membuka halaman ini lagi, kita masih ingat rasanya jadi anak 12f.</p>
+    <a class="ig-link" href="https://instagram.com/inside.xiif" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.06 1.97.24 2.43.4a4.9 4.9 0 0 1 1.77 1.15 4.9 4.9 0 0 1 1.15 1.77c.16.46.34 1.26.4 2.43.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.06 1.17-.24 1.97-.4 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.46.16-1.26.34-2.43.4-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.06-1.97-.24-2.43-.4a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.16-.46-.34-1.26-.4-2.43C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.06-1.17.24-1.97.4-2.43a4.9 4.9 0 0 1 1.15-1.77A4.9 4.9 0 0 1 5.59 1.8c.46-.16 1.26-.34 2.43-.4C9.29 1.34 9.67 1.33 12 1.33Zm0 1.8c-3.15 0-3.5.01-4.73.07-.96.04-1.48.2-1.82.34-.46.18-.79.39-1.13.73-.34.34-.55.67-.73 1.13-.14.34-.3.86-.34 1.82C3.19 8.5 3.18 8.85 3.18 12s.01 3.5.07 4.73c.04.96.2 1.48.34 1.82.18.46.39.79.73 1.13.34.34.67.55 1.13.73.34.14.86.3 1.82.34 1.23.06 1.58.07 4.73.07s3.5-.01 4.73-.07c.96-.04 1.48-.2 1.82-.34.46-.18.79-.39 1.13-.73.34-.34.55-.67.73-1.13.14-.34.3-.86.34-1.82.06-1.23.07-1.58.07-4.73s-.01-3.5-.07-4.73c-.04-.96-.2-1.48-.34-1.82a2.9 2.9 0 0 0-.73-1.13 2.9 2.9 0 0 0-1.13-.73c-.34-.14-.86-.3-1.82-.34C15.5 3.19 15.15 3.18 12 3.18Zm0 3.4a5.42 5.42 0 1 1 0 10.84 5.42 5.42 0 0 1 0-10.84Zm0 1.8a3.62 3.62 0 1 0 0 7.24 3.62 3.62 0 0 0 0-7.24Zm5.63-2.02a1.27 1.27 0 1 1-2.53 0 1.27 1.27 0 0 1 2.53 0Z"/></svg>
+      <span class="ig-text">
+        <span class="ig-handle">@inside.xiif</span>
+        <span class="ig-caption">(our instagram)</span>
+      </span>
+    </a>
+    <p class="footer-micro">&copy; 2026 &bull; dibuat oleh sosok bangku belakang</p>
+  </footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================
+     A. LOADING SCREEN & UNSKIPPABLE INTRO
+  ============================================ */
+  var loader = document.getElementById('loader');
+  var percentEl = document.getElementById('loaderPercent');
+  var barEl = document.getElementById('loaderBar');
+  var quoteEl = document.getElementById('loaderQuote');
+  var cinematicIntro = document.getElementById('cinematic-intro');
+  var introMemories = document.getElementById('intro-memories');
+  var introQuote = document.getElementById('intro-quote');
+
+  document.body.style.overflow = 'hidden'; // Kunci scroll
+  var percent = 1;
+  percentEl.textContent = percent;
+
+  // Efek bintang glow acak
+  var starsWrap = document.getElementById('loaderStars');
+  var STAR_COUNT = 26;
+  for(var s = 0; s < STAR_COUNT; s++){
+    var star = document.createElement('div');
+    star.className = 'loader-star';
+    var size = (Math.random() * 2 + 1).toFixed(1);
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = (Math.random() * 100) + '%';
+    star.style.top = (Math.random() * 100) + '%';
+    star.style.animationDuration = (1.4 + Math.random() * 2.4) + 's';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    starsWrap.appendChild(star);
+  }
+
+  // Animasi daun jatuh dari atas
+  var leafSVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 2c-6 0-15 5-15 15 0 3 2 5 5 5C17 22 22 8 22 2c-2 2-6 3-9 3 2-1 3-2 4-3z"/></svg>';
+  var leavesWrap = document.getElementById('loaderLeaves');
+  var LEAF_COUNT = 9;
+  for(var l = 0; l < LEAF_COUNT; l++){
+    var leaf = document.createElement('div');
+    leaf.className = 'loader-leaf';
+    leaf.innerHTML = leafSVG;
+    var leafSize = (14 + Math.random() * 12).toFixed(0);
+    leaf.style.width = leafSize + 'px';
+    leaf.style.height = leafSize + 'px';
+    leaf.style.left = (Math.random() * 100) + '%';
+    leaf.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+    leaf.style.animationDuration = (6 + Math.random() * 5) + 's';
+    leaf.style.animationDelay = (Math.random() * 6) + 's';
+    leaf.style.opacity = (0.55 + Math.random() * 0.35).toFixed(2);
+    leavesWrap.appendChild(leaf);
+  }
+
+  setTimeout(function(){ quoteEl.classList.add('show'); }, 350);
+
+  function step(){
+    var remaining = 100 - percent;
+    var increment = Math.max(1, Math.round(remaining / 14));
+    percent = Math.min(100, percent + increment);
+    percentEl.textContent = percent;
+    barEl.style.width = percent + '%';
+
+    if(percent < 100){
+      var delay = 220 + Math.random() * 135;
+      setTimeout(step, delay);
+    } else {
+      setTimeout(startUnskippableIntro, 680);
+    }
+  }
+  setTimeout(step, 300);
+
+  // LOGIKA TIDAK BISA DI-SKIP (Mutlak pakai SetTimeout)
+  function startUnskippableIntro() {
+    loader.classList.add('hide');
+    cinematicIntro.classList.add('active'); // Munculkan layar intro
+
+    setTimeout(function() {
+      loader.style.display = 'none';
+      
+      // Tahap 1: Foto-foto kenangan tumpah (0 - 4 detik)
+      introMemories.classList.add('show');
+
+      // Tahap 2: Foto hilang, muncul quote (4 - 8 detik)
+      setTimeout(function() {
+        introMemories.classList.remove('show');
+        introQuote.classList.add('show');
+
+        // Tahap 3: Quote hilang, Website Utama Terbuka (8+ detik)
+        setTimeout(function() {
+          introQuote.classList.remove('show');
+          cinematicIntro.classList.remove('active');
+          
+          document.body.classList.remove('stage-hidden');
+          document.body.classList.add('stage-full');
+          
+          document.body.style.overflow = ''; // Buka kunci scroll
+
+          // Hapus intro dari DOM agar tidak berat
+          setTimeout(function(){ cinematicIntro.style.display = 'none'; }, 1500);
+
+        }, 7000); // Durasi Quote (7 Detik)
+
+      }, 4000); // Durasi Foto (4 Detik)
+
+    }, 1100);
+  }
+
+  /* ============================================
+     B. DATA MEMORI MASONRY — TANPA CAPTION
+  ============================================ */
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  var items = [];
+  var TOTAL_PHOTOS = 28;
+  var TOTAL_VIDEOS = 5;
+
+  for(var p = 1; p <= TOTAL_PHOTOS; p++){
+    var portrait = (p % 3 === 0);
+    items.push({
+      type: 'photo',
+      src: 'assets/photos/' + p + '.jpg',
+      placeholder: 'https://picsum.photos/seed/12f-' + p + '/' + (portrait ? '500/720' : '720/500')
+    });
+  }
+  for(var v = 1; v <= TOTAL_VIDEOS; v++){
+    items.push({
+      type: 'video',
+      src: 'assets/videos/' + v + '.mp4'
+    });
+  }
+
+  items = shuffle(items);
+
+  var gallery = document.getElementById('gallery');
+  var videoIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var frag = document.createDocumentFragment();
+
+  items.forEach(function(item, index){
+    var card = document.createElement('div');
+    card.className = 'memory-card';
+
+    // Variasi hiasan washi tape
+    if(index % 4 === 0) card.classList.add('tape-a');
+    else if(index % 4 === 2) card.classList.add('tape-b');
+    else if(index % 4 === 3) card.classList.add('ornate');
+
+    var frame = document.createElement('div');
+    frame.className = 'memory-frame';
+
+    var dotTR = document.createElement('span'); dotTR.className = 'frame-dot tr';
+    var dotBL = document.createElement('span'); dotBL.className = 'frame-dot bl';
+
+    if(item.type === 'photo'){
+      var img = document.createElement('img');
+      img.src = item.src;
+      img.alt = 'kenangan kelas 12F'; img.loading = 'lazy';
+      frame.appendChild(img);
+    } else {
+      var badge = document.createElement('div'); badge.className = 'video-badge'; badge.innerHTML = videoIcon;
+      var video = document.createElement('video'); video.setAttribute('controls', ''); video.setAttribute('playsinline', ''); video.preload = 'metadata'; video.muted = false;
+      var source = document.createElement('source'); source.src = item.src; source.type = 'video/mp4';
+      video.appendChild(source);
+
+      // Ambil frame pertama video sebagai poster (bukan gambar dari internet)
+      video.addEventListener('loadedmetadata', function(){
+        var v = this;
+        try { v.currentTime = 0.1; } catch(e){}
+      });
+
+      frame.appendChild(video); frame.appendChild(badge);
+    }
+    frame.appendChild(dotTR); frame.appendChild(dotBL); card.appendChild(frame); frag.appendChild(card);
+  });
+  gallery.appendChild(frag);
+
+  /* ============================================
+     C. SCROLL REVEAL HALUS
+  ============================================ */
+  var revealTargets = document.querySelectorAll('.memory-card, .intro, .footer-quote');
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible'); observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  revealTargets.forEach(function(el){ observer.observe(el); });
+
+  /* ============================================
+     D. SMART AUDIO DUCKING
+  ============================================ */
+  var bgm = document.getElementById('bgm');
+  var audioStarted = false;
+  var duckFade = null;
+  var playingVideoCount = 0;
+
+  function startAudio(){
+    if(audioStarted) return;
+    audioStarted = true;
+    bgm.volume = 1;
+    var playPromise = bgm.play();
+    if(playPromise && playPromise.catch){ playPromise.catch(function(){ audioStarted = false; }); }
+    ['click','touchstart','scroll','keydown'].forEach(function(evt){ window.removeEventListener(evt, startAudio); });
+  }
+  ['click','touchstart','scroll','keydown'].forEach(function(evt){
+    window.addEventListener(evt, startAudio, { once: false, passive: true });
+  });
+
+  function fadeVolumeTo(target, duration){
+    if(duckFade) clearInterval(duckFade);
+    var start = bgm.volume; var startTime = performance.now();
+    duckFade = setInterval(function(){
+      var t = Math.min(1, (performance.now() - startTime) / duration);
+      bgm.volume = start + (target - start) * t;
+      if(t >= 1) clearInterval(duckFade);
+    }, 30);
+  }
+
+  function onVideoPlay(){ playingVideoCount++; fadeVolumeTo(0.2, 500); }
+  function onVideoStop(){ playingVideoCount = Math.max(0, playingVideoCount - 1); if(playingVideoCount === 0){ fadeVolumeTo(1.0, 900); } }
+
+  document.addEventListener('play', function(e){ if(e.target.tagName === 'VIDEO') onVideoPlay(); }, true);
+  document.addEventListener('pause', function(e){ if(e.target.tagName === 'VIDEO') onVideoStop(); }, true);
+  document.addEventListener('ended', function(e){ if(e.target.tagName === 'VIDEO') onVideoStop(); }, true);
+
+  /* ============================================
+     E. PARTIKEL CAHAYA (ETHEREAL DUST)
+  ============================================ */
+  var moteLayer = document.getElementById('moteLayer');
+  for(var m = 0; m < 16; m++){
+    var mote = document.createElement('div'); mote.className = 'mote';
+    mote.style.left = Math.random() * 100 + 'vw';
+    mote.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    mote.style.animationDuration = (14 + Math.random() * 12) + 's';
+    mote.style.animationDelay = (Math.random() * 18) + 's';
+    moteLayer.appendChild(mote);
+  }
+})();
+</script>
+
+</body>
+</html>
